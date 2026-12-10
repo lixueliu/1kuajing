@@ -80,7 +80,33 @@ a { color: inherit; }
 .icon-box { --icon-x: -40px; }
 .icon-compare { --icon-x: -60px; }
 .icon-download { --icon-x: -80px; }
-.icon-lock { --icon-x: -100px; }
+.icon-lock {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
+  background: none;
+  -webkit-mask: none;
+  mask: none;
+}
+.icon-lock::before, .icon-lock::after {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+  border: 1.4px solid currentColor;
+}
+.icon-lock::before {
+  inset: 1px 4px auto;
+  height: 7px;
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+}
+.icon-lock::after {
+  inset: 6px 2px auto;
+  height: 9px;
+  border-radius: 2px;
+  background: radial-gradient(circle at center, currentColor .8px, transparent 1px);
+}
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(230px, .65fr);
