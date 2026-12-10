@@ -99,7 +99,15 @@ html[lang="en-US"] .brand-name { font-size: clamp(16px, 4.4vw, 22px); letter-spa
 .icon-box { --icon-x: -40px; }
 .icon-compare { --icon-x: -60px; }
 .icon-download { --icon-x: -80px; }
-.icon-lock { display: block; flex: 0 0 16px; width: 16px; height: 16px; }
+.icon-lock {
+  display: block;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("./lock.png") center / contain no-repeat;
+  mask: url("./lock.png") center / contain no-repeat;
+}
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(230px, .65fr);
@@ -435,10 +443,45 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .faq details + details { border-top: 1px solid var(--line); }
 .faq summary { padding: 10px 1px; font-size: 14px; font-weight: 650; cursor: pointer; color: var(--accent-dark); }
 .faq p { padding: 0 0 10px 16px; }
-.site-footer { background: var(--white); border-top: 1px solid var(--line); }
-.footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 6px 16px; flex-wrap: wrap; min-height: 66px; padding-block: 11px; color: var(--muted); font-size: 12px; }
-.footer-inner strong { color: var(--ink); font-size: 15px; }
+.site-footer { padding: 0 0 22px; }
+.footer-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(215px, auto);
+  align-items: center;
+  gap: 15px 24px;
+  padding: 20px 23px;
+  border: 1px solid #244738;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #eaf5ee;
+}
+.footer-inner :focus-visible { outline-color: #a2e0bd; }
+.footer-brand { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 7px; text-decoration: none; }
+.footer-brand img { display: block; width: 24px; height: 24px; }
+.footer-brand strong { font-size: 17px; line-height: 1.15; }
+.footer-domain { margin-left: 2px; color: #bbd6ca; font-size: 12px; }
+.footer-brand:hover .footer-domain { text-decoration: underline; }
+.footer-notes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 15px; margin-top: 7px; color: #c3d8ce; font-size: 12px; }
 .local-note { display: inline-flex; align-items: center; gap: 4px; }
+.footer-contact {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 13px;
+  padding: 10px 12px;
+  border: 1px solid #557c6c;
+  border-radius: 8px;
+  background: #204235;
+  text-decoration: none;
+}
+.footer-contact:hover { border-color: #9ed4b7; background: #28513f; }
+.footer-contact-label { display: block; font-size: 11px; color: #c2dfcf; }
+.footer-contact strong { display: block; margin-top: 2px; color: #f2f9f5; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+.footer-contact-arrow { color: #b7e6c9; font-size: 17px; line-height: 1; }
+@media (max-width: 580px) {
+  .site-footer { padding-bottom: 14px; }
+  .footer-inner { grid-template-columns: minmax(0, 1fr); padding: 15px; }
+}
 .notice { background: var(--sand); color: var(--amber); margin-bottom: 12px; padding: 12px; }
 dialog { width: min(410px, calc(100% - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--white); box-shadow: 0 16px 55px #142e2940; }
 dialog::backdrop { background: #142e297f; }
