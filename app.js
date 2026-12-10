@@ -1,6 +1,7 @@
-import { calculateQuote, compareQuotes, makeCsv } from "./quote.js";
+import { calculateQuote, compareQuotes, feeFields, makeCsv } from "./quote.js";
 import { enhanceSelect } from "./select.js";
 import { createDatePicker } from "./date.js";
+import { applyLanguage, languageUrl, localeTag, text } from "./locale.js";
 
 const form = document.querySelector("#worksheet");
 const unitsInput = document.querySelector("#units");
@@ -10,6 +11,7 @@ const sampleButton = document.querySelector("#sample");
 const clearButton = document.querySelector("#clear");
 const exportButton = document.querySelector("#export");
 const message = document.querySelector("#result-message");
+const pendingBox = document.querySelector("#pending-box");
 const pending = document.querySelector("#pending");
 const exportHint = document.querySelector("#export-hint");
 const resultCurrency = document.querySelector("#result-currency");
@@ -18,10 +20,13 @@ const sampleNote = document.querySelector("#sample-note");
 const confirmDialog = document.querySelector("#confirm-dialog");
 const quoteList = document.querySelector("#quotes");
 const quoteTemplate = document.querySelector("#quote-template");
+const languageSwitch = document.querySelector("#language-switch");
+const quoteLabel = (letter) => text(`报价 ${letter}`, `Quote ${letter}`);
+const exampleName = (letter) => text(`示例货代 ${letter}`, `Sample forwarder ${letter}`);
 
 const quotes = ["A", "B"].map((letter) => {
   const element = quoteTemplate.content.firstElementChild.cloneNode(true);
-  const label = `报价 ${letter}`;
+  const label = quoteLabel(letter);
   element.querySelector("[data-title]").textContent = label;
   element.querySelector("[data-legend]").textContent = label;
   element.querySelector("[data-letter]").textContent = letter;
@@ -37,19 +42,19 @@ const quotes = ["A", "B"].map((letter) => {
   const resultCells = Object.fromEntries(["total", "unit", "base", "extras"].map((key) => [
     key, document.querySelector(`[data-result="${key}-${suffix}"]`),
   ]));
-  return { label, element, fields, resultName, resultCells };
+  return { letter, get label() { return quoteLabel(letter); }, element, fields, resultName, resultCells };
 });
 
 const datePicker = createDatePicker(document.querySelector("#date-dialog"));
 const updateControls = [
   enhanceSelect(currencyInput, { showCode: true }),
   ...quotes.map(({ fields }) => enhanceSelect(fields.mode)),
-  ...quotes.map(({ label, fields }) => datePicker.attach(fields.expires, label)),
+  ...quotes.map((quote) => datePicker.attach(quote.fields.expires, () => quote.label)),
 ];
 
 const example = [
-  { name: "示例货代 A", mode: "weight", weight: 100, rate: 7.8, pickup: 80, delivery: 140, other: 0 },
-  { name: "示例货代 B", mode: "flat", flat: 860, pickup: 0, delivery: 80, other: 0 },
+  { mode: "weight", weight: 100, rate: 7.8, pickup: 80, delivery: 140, other: 0 },
+  { mode: "flat", flat: 860, pickup: 0, delivery: 80, other: 0 },
 ];
 
 function syncPricingMode(quote) {
@@ -78,8 +83,6 @@ function addNumberArrows(input, container) {
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.step = direction;
-    const action = direction === 1 ? "增加" : "减少";
-    button.setAttribute("aria-label", `报价 ${input.name[0]} · ${action}${label.textContent}`);
     button.addEventListener("click", () => {
       const previous = input.value;
       if (!previous) input.value = String(Math.max(Number(input.min), Number(input.step)));
@@ -96,6 +99,10 @@ function addNumberArrows(input, container) {
     const invalid = input.disabled || (input.value !== "" && !input.validity.valid) || input.validity.badInput;
     buttons[0].disabled = invalid || input.valueAsNumber >= Number(input.max);
     buttons[1].disabled = invalid || input.value === "" || input.valueAsNumber <= Number(input.min);
+    buttons.forEach((button, index) => {
+      const action = index === 0 ? text("增加", "Increase ") : text("减少", "Decrease ");
+      button.setAttribute("aria-label", `${quoteLabel(input.name[0])} · ${action}${label.textContent}`);
+    });
   };
 }
 
@@ -119,12 +126,15 @@ function markInvalid({ input, error, syncArrows }) {
   const { badInput, rangeUnderflow, rangeOverflow, stepMismatch } = input.validity;
   let reason = "";
   if (!input.disabled) {
-    if (badInput) reason = "请输入有效数字。";
-    else if (rangeUnderflow) reason = `最小值为 ${input.min}。`;
-    else if (rangeOverflow) reason = `最大值为 ${input.max}。`;
+    if (badInput) reason = text("请输入有效数字。", "Enter a valid number.");
+    else if (rangeUnderflow) reason = text(`最小值为 ${input.min}。`, `Minimum: ${input.min}.`);
+    else if (rangeOverflow) reason = text(`最大值为 ${input.max}。`, `Maximum: ${input.max}.`);
     else if (stepMismatch) {
-      if (input.step === "1") reason = "请填写整数。";
-      else reason = `最多填写 ${input.step.split(".")[1].length} 位小数。`;
+      if (input.step === "1") reason = text("请填写整数。", "Enter a whole number.");
+      else {
+        const places = input.step.split(".")[1].length;
+        reason = text(`最多填写 ${places} 位小数。`, `Use at most ${places} decimal places.`);
+      }
     }
   }
   error.textContent = reason;
@@ -132,6 +142,66 @@ function markInvalid({ input, error, syncArrows }) {
   if (reason) input.setAttribute("aria-invalid", "true");
   else input.removeAttribute("aria-invalid");
   return Boolean(reason);
+}
+
+const quoteNotices = quotes.map((quote) => [...feeFields.map(([field]) => field), "expires", "confirmed"].map((field) => {
+  const input = quote.fields[field];
+  const container = input.closest(".number-field, .date-field, .quote-review");
+  const control = field === "expires" ? container.querySelector(".date-trigger") : input;
+  if (!control.id) control.id = input.name;
+  const description = control.getAttribute("aria-describedby");
+  const notice = document.createElement("span");
+  notice.id = `${input.name}-pending`;
+  notice.className = "field-hint field-pending";
+  notice.hidden = true;
+  container.append(notice);
+  return { field, container, control, description, notice };
+}));
+
+function activeNotice(entry, field, container) {
+  if (!entry) return null;
+
+  if (field === "confirmed") {
+    return entry.confirmed ? null : {
+      label: text("费用和交付范围", "Fees and delivery scope"),
+      status: text("待核对", "Verify"),
+    };
+  }
+
+  const label = container.querySelector("label").textContent;
+  if (field === "expires") {
+    return entry.expired ? { label, status: text("已过期", "Expired") } : null;
+  }
+  return entry.missingFees.includes(field) ? { label, status: text("待确认", "Unconfirmed") } : null;
+}
+
+function renderNotices(entries) {
+  const items = [];
+  entries.forEach((entry, index) => {
+    for (const { field, container, control, description, notice } of quoteNotices[index]) {
+      const issue = activeNotice(entry, field, container);
+      notice.hidden = !issue;
+      container.classList.toggle("needs-review", Boolean(issue));
+      const describedBy = [description, issue ? notice.id : null].filter(Boolean).join(" ");
+      if (describedBy) control.setAttribute("aria-describedby", describedBy);
+      else control.removeAttribute("aria-describedby");
+
+      if (issue) {
+        notice.textContent = issue.status;
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = `#${control.id}`;
+        link.textContent = text(
+          `${entry.label} · ${issue.label}：${issue.status}`,
+          `${entry.label} · ${issue.label}: ${issue.status}`,
+        );
+        item.append(link);
+        items.push(item);
+      }
+    }
+  });
+  pending.replaceChildren(...items);
+  pendingBox.hidden = items.length === 0;
 }
 
 function readNumber(input) {
@@ -187,11 +257,13 @@ function drawQuote({ label, resultName, resultCells }, entry, format, winner) {
 }
 
 function comparisonMessage(comparison, format) {
-  if (comparison.difference === 0) return comparison.confirmed ? "两份报价的总额相同。" : "两份报价的已录入金额相同。";
+  if (comparison.difference === 0) return comparison.confirmed
+    ? text("两份报价的总额相同。", "Both quotes have the same total.")
+    : text("两份报价的已录入金额相同。", "The amounts entered for both quotes are equal.");
   const difference = format(comparison.difference);
   return comparison.confirmed
-    ? `${comparison.lower.label} 的整票费用低 ${difference}。`
-    : `已录入金额相差 ${difference}，还有事项待确认。`;
+    ? text(`${comparison.lower.label} 的整票费用低 ${difference}。`, `${comparison.lower.label} costs ${difference} less.`)
+    : text(`已录入金额相差 ${difference}，还有事项待确认。`, `The entered amounts differ by ${difference}. Some items are unconfirmed.`);
 }
 
 function render() {
@@ -202,20 +274,21 @@ function render() {
   const { units, currency, entries } = getState();
   const [first, second] = entries;
   const comparison = first && second ? compareQuotes(first, second) : null;
-  const money = new Intl.NumberFormat("zh-CN", { style: "currency", currency });
+  const money = new Intl.NumberFormat(localeTag(), { style: "currency", currency });
   const format = (cents) => money.format(cents / 100);
   const hasError = numberFields.map(markInvalid).some(Boolean);
 
-  let status = "填写两份报价，即可比较整票费用。";
+  let status = text("填写两份报价，即可比较整票费用。", "Enter two quotes to compare shipment costs.");
   let state = "";
   if (hasError) {
-    status = "请检查表单中标出的字段。";
+    status = text("请检查表单中标出的字段。", "Check the highlighted fields.");
     state = "pending";
   } else if (comparison) {
     status = comparisonMessage(comparison, format);
     state = comparison.confirmed ? "ready" : "pending";
   } else if (first || second) {
-    status = `已计算${first ? "报价 A" : "报价 B"}，填写另一份报价即可比较。`;
+    const readyQuote = (first || second).label;
+    status = text(`已计算${readyQuote}，填写另一份报价即可比较。`, `${readyQuote} is calculated. Enter the other quote to compare.`);
   }
 
   if (message.textContent !== status) message.textContent = status;
@@ -224,19 +297,14 @@ function render() {
   const winner = comparison?.confirmed ? comparison.lower : null;
   entries.forEach((entry, index) => drawQuote(quotes[index], entry, format, Boolean(entry && entry === winner)));
 
-  const issues = entries.flatMap((entry) => {
-    if (!entry?.issues.length) return [];
-    const item = document.createElement("li");
-    item.textContent = `${entry.label} · ${entry.issues.join("，")}`;
-    return [item];
-  });
-  pending.replaceChildren(...issues);
-  pending.hidden = issues.length === 0;
+  renderNotices(entries);
 
   exportButton.disabled = !comparison || units === null;
   exportHint.textContent = comparison
-    ? units === null ? "补充商品件数后可导出对比表。" : "可用 Excel 打开，表内保留待确认事项。"
-    : "填写件数和两份报价后可下载。";
+    ? units === null
+      ? text("补充商品件数后可导出对比表。", "Add the item count to enable download.")
+      : text("可用 Excel 打开，表内保留待确认事项。", "Open the CSV in Excel to review any unconfirmed items.")
+    : text("填写件数和两份报价后可下载。", "Enter the item count and both quotes to download.");
 }
 
 for (const button of unitButtons) {
@@ -251,6 +319,7 @@ for (const button of unitButtons) {
 form.addEventListener("submit", (event) => event.preventDefault());
 form.addEventListener("input", (event) => {
   const quote = quotes.find(({ element }) => element.contains(event.target));
+  if (quote && event.target === quote.fields.name) delete quote.fields.name.dataset.exampleName;
   if (quote && event.target !== quote.fields.confirmed && event.target !== quote.fields.name) {
     quote.fields.confirmed.checked = false;
     if (event.target === quote.fields.mode) syncPricingMode(quote);
@@ -264,7 +333,10 @@ form.addEventListener("input", (event) => {
 function reset() {
   form.reset();
   sampleNote.hidden = true;
-  for (const quote of quotes) syncPricingMode(quote);
+  for (const quote of quotes) {
+    delete quote.fields.name.dataset.exampleName;
+    syncPricingMode(quote);
+  }
 }
 
 function hasQuoteData() {
@@ -300,6 +372,8 @@ function loadExample() {
   unitsInput.value = 100;
   quotes.forEach((quote, index) => {
     for (const [key, value] of Object.entries(example[index])) quote.fields[key].value = value;
+    quote.fields.name.value = exampleName(quote.letter);
+    quote.fields.name.dataset.exampleName = "";
     quote.fields.confirmed.checked = true;
     syncPricingMode(quote);
   });
@@ -309,16 +383,16 @@ function loadExample() {
 }
 
 sampleButton.addEventListener("click", () => confirmOverwrite({
-  title: "载入演示报价？",
-  description: "当前填写的货件和两份报价会被示例替换。",
-  button: "载入示例",
+  title: text("载入演示报价？", "Load sample quotes?"),
+  description: text("当前填写的货件和两份报价会被示例替换。", "The sample will replace the current shipment details and both quotes."),
+  button: text("载入示例", "Load example"),
   action: loadExample,
 }));
 
 clearButton.addEventListener("click", () => confirmOverwrite({
-  title: "清空表单？",
-  description: "当前填写的货件和两份报价会被清除。",
-  button: "清空表单",
+  title: text("清空表单？", "Clear the form?"),
+  description: text("当前填写的货件和两份报价会被清除。", "This clears the shipment details and both quotes."),
+  button: text("清空表单", "Clear form"),
   action() {
     reset();
     render();
@@ -333,11 +407,29 @@ exportButton.addEventListener("click", () => {
   const href = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = href;
-  link.download = "1跨境-报价对比.csv";
+  link.download = text("1跨境-报价对比.csv", "1-cross-border-quote-comparison.csv");
   document.body.append(link);
   link.click();
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(href), 1000);
 });
 
-render();
+function refreshLanguage(next) {
+  applyLanguage(next);
+  for (const quote of quotes) {
+    quote.element.querySelector("[data-title]").textContent = quote.label;
+    quote.element.querySelector("[data-legend]").textContent = quote.label;
+    if ("exampleName" in quote.fields.name.dataset) quote.fields.name.value = exampleName(quote.letter);
+  }
+  render();
+}
+
+languageSwitch.addEventListener("click", (event) => {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  const next = text("en", "zh");
+  window.history.replaceState(null, "", languageUrl(next));
+  refreshLanguage(next);
+});
+
+refreshLanguage();

@@ -71,7 +71,10 @@ export function enhanceSelect(select, { showCode = false } = {}) {
 
   function sync() {
     value.replaceChildren(optionText(options[select.selectedIndex]));
-    items.forEach((item, index) => item.setAttribute("aria-selected", String(index === select.selectedIndex)));
+    items.forEach((item, index) => {
+      item.firstElementChild.textContent = options[index].textContent;
+      item.setAttribute("aria-selected", String(index === select.selectedIndex));
+    });
   }
 
   function activate(index) {

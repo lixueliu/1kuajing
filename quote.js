@@ -1,7 +1,9 @@
+import { text } from "./locale.js";
+
 export const feeFields = [
-  ["pickup", "提货费"],
-  ["delivery", "派送费"],
-  ["other", "其他附加费"],
+  ["pickup", "提货费", "Pickup fee"],
+  ["delivery", "派送费", "Delivery fee"],
+  ["other", "其他附加费", "Other fees"],
 ];
 
 const toCents = (amount) => Math.round(amount * 100);
@@ -12,14 +14,23 @@ export function calculateQuote(quote, units, today) {
     : Math.round(toCents(quote.rate) * Math.round(quote.weight * 1000) / 1000);
   const extras = feeFields.reduce((sum, [key]) => sum + toCents(quote[key] ?? 0), 0);
   const total = base + extras;
-  const missing = feeFields.filter(([key]) => quote[key] === null).map(([, label]) => label);
+  const missing = feeFields.filter(([key]) => quote[key] === null);
+  const expired = Boolean(quote.expires && quote.expires < today);
   const issues = [];
 
-  if (missing.length) issues.push(`${missing.join("、")}待确认`);
-  if (!quote.confirmed) issues.push("费用和交付范围待核对");
-  if (quote.expires && quote.expires < today) issues.push("报价已过期");
+  if (missing.length) {
+    const labels = missing.map(([, zh, en]) => text(zh, en));
+    issues.push(text(`${labels.join("、")}待确认`, `Unconfirmed: ${labels.join(", ")}`));
+  }
+  if (!quote.confirmed) issues.push(text("费用和交付范围待核对", "Verify fees and delivery scope"));
+  if (expired) issues.push(text("报价已过期", "Quote expired"));
 
-  return { ...quote, base, extras, total, perUnit: units ? Math.round(total / units) : null, issues };
+  return {
+    ...quote,
+    base, extras, total, expired, issues,
+    missingFees: missing.map(([key]) => key),
+    perUnit: units ? Math.round(total / units) : null,
+  };
 }
 
 export function compareQuotes(first, second) {
@@ -40,15 +51,21 @@ function csvCell(value) {
 
 export function makeCsv(quotes, units, currency) {
   const rows = [
-    ["报价", "货代", "商品件数", "币种", "基础运费计价", "计费重量（kg）", "每公斤运费", "基础运费",
-      ...feeFields.map(([, label]) => label), "已录入总额", "单件成本", "报价有效期", "待确认事项"],
+    [
+      text("报价", "Quote"), text("货代", "Forwarder"), text("商品件数", "Item count"),
+      text("币种", "Currency"), text("基础运费计价", "Pricing method"), text("计费重量（kg）", "Billable weight (kg)"),
+      text("每公斤运费", "Rate per kg"), text("基础运费", "Base freight"),
+      ...feeFields.map(([, zh, en]) => text(zh, en)),
+      text("已录入总额", "Recorded total"), text("单件成本", "Cost per item"),
+      text("报价有效期", "Quote expiry"), text("待确认事项", "Items to confirm"),
+    ],
     ...quotes.map((quote) => [
-      quote.label, quote.name, units, currency, quote.mode === "flat" ? "按整票" : "按公斤",
+      quote.label, quote.name, units, currency, quote.mode === "flat" ? text("按整票", "Flat rate") : text("按公斤", "Per kg"),
       quote.mode === "weight" ? quote.weight : null,
       quote.mode === "weight" ? quote.rate : null,
       decimal(quote.base),
       ...feeFields.map(([key]) => quote[key]),
-      decimal(quote.total), decimal(quote.perUnit), quote.expires, quote.issues.join("；"),
+      decimal(quote.total), decimal(quote.perUnit), quote.expires, quote.issues.join(text("；", "; ")),
     ]),
   ];
   return "\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";

@@ -1,5 +1,4 @@
-const fullDate = new Intl.DateTimeFormat("zh-CN", { dateStyle: "full" });
-const monthLabel = new Intl.DateTimeFormat("zh-CN", { year: "numeric", month: "long" });
+import { localeTag, text } from "./locale.js";
 
 function makeDate(year, month, day) {
   const date = new Date(2000, 0, 1, 12);
@@ -100,7 +99,8 @@ export function createDatePicker(dialog) {
   }
 
   function render({ focus = false } = {}) {
-    heading.textContent = monthLabel.format(activeDate);
+    const fullDate = new Intl.DateTimeFormat(localeTag(), { dateStyle: "full" });
+    heading.textContent = new Intl.DateTimeFormat(localeTag(), { year: "numeric", month: "long" }).format(activeDate);
     clearButton.disabled = !input.value;
     const start = makeDate(activeDate.getFullYear(), activeDate.getMonth(), 1);
     const firstCell = addDays(start, -weekOffset(start));
@@ -220,7 +220,7 @@ export function createDatePicker(dialog) {
         input = field;
         opener = button;
         activeDate = input.value ? readDate(input.value) : new Date();
-        title.textContent = `${quoteName} 有效期`;
+        title.textContent = text(`${quoteName()} 有效期`, `${quoteName()} expiry`);
         dialog.style.maxHeight = "";
         render();
         const anchor = button.getBoundingClientRect();
@@ -233,7 +233,7 @@ export function createDatePicker(dialog) {
       });
 
       return () => {
-        value.textContent = field.value || "选择日期";
+        value.textContent = field.value || text("选择日期", "Select date");
         button.classList.toggle("date-empty", !field.value);
       };
     },
