@@ -2,115 +2,222 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#102842">
-  <meta name="description" content="在线对比两份跨境物流报价，计算整票运费和单件成本，标记待确认费用并导出 CSV。">
-  <title>跨境发货比价 · 1跨境</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f6f2">
+  <title>跨境物流运费计算器｜货代报价对比与单件成本 - 1跨境</title>
+  <meta name="description" content="免费对比两份跨境物流报价，支持按公斤和按整票计价。输入计费重量、头程运费、提货费和派送费，即可计算整票总额、单件成本和差额，标记待确认费用并导出 CSV。">
   <link rel="canonical" href="https://1kuajing.com/">
-  <link rel="icon" type="image/png" href="./favicon.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="./favicon.png">
+  <link rel="apple-touch-icon" href="./touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="1跨境">
+  <meta property="og:title" content="跨境物流运费计算器 · 1跨境">
+  <meta property="og:description" content="同一票货，两份报价。免费对比跨境运费、整票差额和单件成本。">
+  <meta property="og:url" content="https://1kuajing.com/">
+  <meta property="og:image" content="https://1kuajing.com/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="1跨境物流运费计算器和两份货代报价的对比">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://1kuajing.com/#website",
+        "url": "https://1kuajing.com/",
+        "name": "1跨境",
+        "alternateName": "1kuajing.com",
+        "inLanguage": "zh-CN"
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://1kuajing.com/#calculator",
+        "name": "跨境物流运费计算器",
+        "url": "https://1kuajing.com/",
+        "description": "对比两份货代报价，计算整票运费、单件成本和差额，并导出 CSV。",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "zh-CN",
+        "isAccessibleForFree": true
+      }
+    ]
+  }
+  </script>
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#worksheet-title">跳到运费试算</a>
   <header class="site-header">
     <div class="shell header-inner">
-      <a class="brand" href="./" aria-label="1跨境首页"><span class="brand-mark" aria-hidden="true">1</span>跨境</a>
-      <a class="help-link" href="#guide">使用说明 <span aria-hidden="true">↘</span></a>
+      <a class="brand" href="./" aria-label="1跨境首页">
+        <img src="./favicon.png" width="36" height="36" alt="">
+        <span>1跨境<small>1KUAJING.COM</small></span>
+      </a>
+      <nav class="site-nav" aria-label="页面导航">
+        <a href="#worksheet-title">运费试算</a>
+        <a href="#guide">计算说明</a>
+      </nav>
     </div>
   </header>
 
   <main class="shell">
     <section class="hero" aria-labelledby="title">
       <div class="hero-copy">
-        <h1 id="title">跨境发货比价</h1>
-        <p>同一票货，两份报价。算清整票运费和单件成本。</p>
+        <h1 id="title">跨境物流<br class="hero-break">运费计算器</h1>
+        <p>对比同一票货的两份货代报价，算清整票运费、费用差额和单件成本。</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#units">开始试算 <span class="icon icon-down" aria-hidden="true"></span></a>
+          <button class="button button-secondary" type="button" id="sample"><span class="icon icon-example" aria-hidden="true"></span> 载入示例</button>
+        </div>
       </div>
-      <button type="button" class="button sample-button" id="sample">载入示例 <span aria-hidden="true">↗</span></button>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="manifest manifest-a"><div class="manifest-label">A</div><i></i><i></i><i></i><div class="manifest-barcode"></div></div>
+        <div class="manifest manifest-b"><div class="manifest-label">B</div><i></i><i></i><i></i><div class="manifest-barcode"></div></div>
+      </div>
     </section>
 
-    <noscript><p class="notice">请在浏览器中启用 JavaScript 以使用报价比对。</p></noscript>
+    <noscript><p class="notice">请在浏览器中启用 JavaScript 以使用运费试算。</p></noscript>
 
     <div class="workspace">
       <form id="worksheet" novalidate>
-        <section class="panel shipment" aria-labelledby="shipment-title">
-          <div class="section-heading">
-            <h2 id="shipment-title">货件信息</h2>
-            <div class="section-actions">
-              <a href="#comparison-title" class="text-button result-jump">查看结果 ↓</a>
-              <button type="button" class="text-button" id="clear">清空</button>
-            </div>
+        <div class="worksheet-heading">
+          <h2 id="worksheet-title"><span class="icon icon-box" aria-hidden="true"></span> 货件与报价</h2>
+          <div class="section-actions">
+            <a href="#comparison-title" class="text-button result-jump">查看结果 <span class="icon icon-down" aria-hidden="true"></span></a>
+            <button type="button" class="text-button" id="clear">清空表单</button>
           </div>
+        </div>
+        <p class="sample-note" id="sample-note" hidden>当前为演示报价。录入真实报价前，可先清空表单。</p>
+        <section class="panel shipment" aria-label="货件信息">
           <div class="shipment-fields">
-            <label>商品件数 <span class="required">*</span>
-              <span class="input-unit"><input name="units" id="units" type="number" min="1" max="10000000" step="1" inputmode="numeric" placeholder="如 100" required><span>件</span></span>
+            <label>商品件数
+              <span class="input-unit"><input name="units" id="units" type="number" min="1" max="10000000" step="1" inputmode="numeric" placeholder="例如 100" required aria-describedby="units-hint"><span>件</span></span>
+              <span class="field-hint" id="units-hint">用于计算单件成本和导出对比表。</span>
             </label>
-            <label>统一币种
+            <label>报价币种
               <select name="currency" id="currency" aria-describedby="currency-hint">
                 <option value="CNY">人民币 · CNY</option>
                 <option value="USD">美元 · USD</option>
                 <option value="EUR">欧元 · EUR</option>
               </select>
+              <span class="field-hint" id="currency-hint">两份报价请先换算成同一币种。</span>
             </label>
           </div>
-          <p class="field-hint" id="currency-hint">两份报价请先换算为同一种货币，再填写金额。</p>
         </section>
-
         <div class="quotes" id="quotes"></div>
       </form>
 
-      <aside class="comparison" aria-labelledby="comparison-title">
-        <section class="panel result">
-          <div class="result-heading">
-            <h2 id="comparison-title">比价结果</h2>
-            <span class="live-label"><span aria-hidden="true"></span>实时试算</span>
-          </div>
-          <p class="result-message" id="result-message" role="status">填写件数和两份报价，结果会显示在这里。</p>
-          <div id="result-rows" class="result-rows"></div>
-          <p id="pending" class="pending" hidden></p>
-          <div class="result-footer">
-            <button class="button export-button" type="button" id="export" disabled>下载对比表 · CSV <span aria-hidden="true">↓</span></button>
-            <p class="field-hint">报价仅在当前页面处理，无需登录。</p>
-          </div>
-        </section>
+      <aside class="panel comparison" aria-labelledby="comparison-title">
+        <header class="comparison-heading">
+          <h2 id="comparison-title" tabindex="-1"><span class="icon icon-compare" aria-hidden="true"></span> 报价对比</h2>
+          <span class="result-currency" id="result-currency">CNY</span>
+        </header>
+        <p class="result-message" id="result-message" role="status">填写两份报价，即可比较整票费用。</p>
+        <div class="comparison-body">
+          <table class="result-table" aria-label="两份货代报价的费用明细">
+            <thead><tr><th scope="col">费用项目</th><th scope="col" id="name-a">报价 A</th><th scope="col" id="name-b">报价 B</th></tr></thead>
+            <tbody>
+              <tr class="result-total"><th scope="row">整票已录费用</th><td data-result="total-a">—</td><td data-result="total-b">—</td></tr>
+              <tr><th scope="row">单件成本</th><td data-result="unit-a">—</td><td data-result="unit-b">—</td></tr>
+              <tr><th scope="row">基础运费</th><td data-result="base-a">—</td><td data-result="base-b">—</td></tr>
+              <tr><th scope="row">已录附加费</th><td data-result="extras-a">—</td><td data-result="extras-b">—</td></tr>
+            </tbody>
+          </table>
+          <ul id="pending" class="pending" aria-label="待确认事项" hidden></ul>
+        </div>
+        <div class="result-footer">
+          <button class="button button-primary export-button" type="button" id="export" aria-describedby="export-hint" disabled>
+            <span class="icon icon-download" aria-hidden="true"></span> 下载对比表 <span class="file-type">CSV</span>
+          </button>
+          <p class="field-hint" id="export-hint">填写件数和两份报价后可下载。</p>
+        </div>
       </aside>
     </div>
 
     <section class="guide" id="guide" aria-labelledby="guide-title">
-      <h2 id="guide-title">怎么比才有意义</h2>
-      <dl>
-        <div><dt>确认交付范围</dt><dd>用同一批货和同一目的地，核对报价是否包含提货、清关、税费和最后一段派送。</dd></div>
-        <div><dt>按货代给的计费重填</dt><dd>不同货代的体积重和最低计费规则可能不同。用报价单上的计费重量，或者直接填写整票基础运费。</dd></div>
-        <div><dt>算上报价外的费用</dt><dd>只填基础运费之外的加收项，避免重复计算。明确不收才填 0，尚未确认可留空。</dd></div>
-      </dl>
+      <div class="guide-intro">
+        <h2 id="guide-title">跨境物流运费怎么算？</h2>
+        <p>先把两份报价的交付范围对齐，再把运费和附加费放到同一张表里。</p>
+      </div>
+      <div class="guide-content">
+        <article class="panel guide-example">
+          <h3><span class="icon icon-example" aria-hidden="true"></span> 头程费用算例</h3>
+          <p>同一票货有 <strong>100 件</strong>，两家货代均报价送到同一仓库。</p>
+          <dl class="worked-example">
+            <div><dt>报价 A · 按公斤</dt><dd>100 kg × ¥7.80 + ¥80 提货费 + ¥140 派送费 = <strong>¥1,000</strong></dd></div>
+            <div><dt>报价 B · 按整票</dt><dd>¥860 基础运费 + ¥80 派送费 = <strong>¥940</strong></dd></div>
+          </dl>
+          <p>报价 B 整票少 <strong>¥60</strong>，单件成本 <strong>¥9.40</strong>。</p>
+        </article>
+        <div class="panel faq">
+          <details open>
+            <summary>FBA 头程运费应该填哪些费用？</summary>
+            <p>按货代报价单录入基础运费，再补上另收的提货、派送等费用。对比前确认目的仓、送仓范围，以及报价是否包含清关、税费和预约入仓费用。可把另收的费用汇总到“其他附加费”。</p>
+          </details>
+          <details>
+            <summary>计费重量、实重和体积重有什么区别？</summary>
+            <p>实重是货物实际称重，体积重由货物尺寸和渠道规则换算。计费重量是货代用于计价的重量，可能还受进位和最低计费规则影响。两份报价分别用各自报价单的计费重量。</p>
+          </details>
+          <details>
+            <summary>为什么有差额，却没有标出哪份更便宜？</summary>
+            <p>有附加费留空、报价已过期，或费用与交付范围尚未核对时，差额仅表示当前已录入金额的差距。费用已包含或明确免收时，填 0 即可。</p>
+          </details>
+          <details>
+            <summary>能在这里查询物流实时价格吗？</summary>
+            <p>这个工具用于核算你手上的货代报价。向货代取得报价后，按同一币种录入。数据在当前浏览器页面计算，刷新会清空，可先下载 CSV 保存。</p>
+          </details>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="shell site-footer"><span>1跨境 · 1kuajing.com</span><span>试算以录入金额为准，最终费用以实际账单为准。</span></footer>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span><strong>1跨境</strong> <span class="footer-domain">1kuajing.com</span></span>
+      <span class="local-note"><span class="icon icon-lock" aria-hidden="true"></span> 报价在本机计算，无需登录</span>
+      <span>实际费用以货代账单为准</span>
+    </div>
+  </footer>
+
+  <dialog id="confirm-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description">
+    <form method="dialog" class="dialog-body">
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-description"></p>
+      <div class="dialog-actions">
+        <button class="button button-secondary" value="cancel" autofocus>取消</button>
+        <button class="button button-primary" value="confirm" id="dialog-confirm"></button>
+      </div>
+    </form>
+  </dialog>
 
   <template id="quote-template">
     <fieldset class="quote panel">
       <legend class="sr-only" data-legend></legend>
-      <header class="quote-heading">
+      <div class="quote-heading">
         <span class="quote-letter" data-letter aria-hidden="true"></span>
-        <h2 data-title></h2>
-      </header>
+        <h3 data-title></h3>
+      </div>
       <div class="quote-fields">
-        <label>货代名称 <input data-field="name" type="text" maxlength="60" placeholder="选填"></label>
+        <label>货代名称 <input data-field="name" type="text" maxlength="60" placeholder="选填" autocomplete="off"></label>
         <label>基础运费计价
           <select data-field="mode"><option value="weight">按公斤</option><option value="flat">按整票</option></select>
         </label>
-        <label data-weight>计费重量 <span class="required">*</span>
-          <span class="input-unit"><input data-field="weight" type="number" min="0.001" max="100000" step="0.001" inputmode="decimal" placeholder="如 100" required><span>kg</span></span>
+        <label data-weight>计费重量
+          <span class="input-unit"><input data-field="weight" type="number" min="0.001" max="100000" step="0.001" inputmode="decimal" placeholder="例如 100" required><span>kg</span></span>
         </label>
-        <label data-weight>每公斤运费 <span class="required">*</span>
-          <input data-field="rate" type="number" min="0" max="100000" step="0.01" inputmode="decimal" placeholder="如 8.50" required>
+        <label data-weight>每公斤运费
+          <input data-field="rate" type="number" min="0" max="100000" step="0.01" inputmode="decimal" placeholder="例如 7.80" required>
         </label>
-        <label data-flat class="full-width" hidden>整票基础运费 <span class="required">*</span>
-          <input data-field="flat" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" placeholder="如 850" disabled>
+        <label data-flat class="full-width" hidden>整票基础运费
+          <input data-field="flat" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" placeholder="例如 860.00" disabled>
         </label>
       </div>
       <div class="extras">
-        <h3>附加费用</h3>
+        <h4>附加费用与有效期</h4>
         <p class="field-hint">已包含或免收填 0，未确认可留空。</p>
         <div class="quote-fields">
           <label>提货费 <input data-field="pickup" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" placeholder="待确认"></label>
@@ -121,20 +228,6 @@
       </div>
       <label class="check"><input data-field="confirmed" type="checkbox"><span>已核对费用和交付范围</span></label>
     </fieldset>
-  </template>
-  <template id="result-template">
-    <div class="result-item">
-      <div class="result-line">
-        <h3 data-name></h3>
-        <span class="status-tag" data-lowest hidden>较低</span>
-      </div>
-      <p class="total" data-total></p>
-      <dl class="result-detail">
-        <div><dt>基础运费</dt><dd data-base></dd></div>
-        <div><dt>已录附加费</dt><dd data-extras></dd></div>
-        <div><dt>单件成本</dt><dd data-unit></dd></div>
-      </dl>
-    </div>
   </template>
 </body>
 </html>

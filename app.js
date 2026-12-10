@@ -8,10 +8,13 @@ const clearButton = document.querySelector("#clear");
 const exportButton = document.querySelector("#export");
 const message = document.querySelector("#result-message");
 const pending = document.querySelector("#pending");
+const exportHint = document.querySelector("#export-hint");
+const resultCurrency = document.querySelector("#result-currency");
+const resultHeading = document.querySelector("#comparison-title");
+const sampleNote = document.querySelector("#sample-note");
+const confirmDialog = document.querySelector("#confirm-dialog");
 const quoteList = document.querySelector("#quotes");
-const resultRows = document.querySelector("#result-rows");
 const quoteTemplate = document.querySelector("#quote-template");
-const resultTemplate = document.querySelector("#result-template");
 
 const quotes = ["A", "B"].map((letter) => {
   const element = quoteTemplate.content.firstElementChild.cloneNode(true);
@@ -26,7 +29,12 @@ const quotes = ["A", "B"].map((letter) => {
       return [input.dataset.field, input];
     }),
   );
-  return { label, element, fields };
+  const suffix = letter.toLowerCase();
+  const resultName = document.querySelector(`#name-${suffix}`);
+  const resultCells = Object.fromEntries(["total", "unit", "base", "extras"].map((key) => [
+    key, document.querySelector(`[data-result="${key}-${suffix}"]`),
+  ]));
+  return { label, element, fields, resultName, resultCells };
 });
 
 const example = [
@@ -50,12 +58,34 @@ function syncPricingMode(quote) {
   }
 }
 
-function markInvalid(input) {
-  const { badInput, valid, valueMissing } = input.validity;
-  const invalid = !input.disabled && (badInput || (!valid && !valueMissing));
-  if (invalid) input.setAttribute("aria-invalid", "true");
+const numberFields = Array.from(form.querySelectorAll('input[type="number"]'), (input) => {
+  const error = document.createElement("span");
+  error.id = `${input.name}-error`;
+  error.className = "field-hint field-error";
+  error.hidden = true;
+  input.closest("label").append(error);
+  const descriptions = input.getAttribute("aria-describedby");
+  input.setAttribute("aria-describedby", [descriptions, error.id].filter(Boolean).join(" "));
+  return { input, error };
+});
+
+function markInvalid({ input, error }) {
+  const { badInput, rangeUnderflow, rangeOverflow, stepMismatch } = input.validity;
+  let reason = "";
+  if (!input.disabled) {
+    if (badInput) reason = "请输入有效数字。";
+    else if (rangeUnderflow) reason = `最小值为 ${input.min}。`;
+    else if (rangeOverflow) reason = `最大值为 ${input.max}。`;
+    else if (stepMismatch) {
+      if (input.step === "1") reason = "请填写整数。";
+      else reason = `最多填写 ${input.step.split(".")[1].length} 位小数。`;
+    }
+  }
+  error.textContent = reason;
+  error.hidden = !reason;
+  if (reason) input.setAttribute("aria-invalid", "true");
   else input.removeAttribute("aria-invalid");
-  return invalid;
+  return Boolean(reason);
 }
 
 function readNumber(input) {
@@ -95,15 +125,19 @@ function getState() {
   return { units, currency: currencyInput.value, entries };
 }
 
-function drawQuote(quote, label, format, winner) {
-  const row = resultTemplate.content.firstElementChild.cloneNode(true);
-  row.querySelector("[data-name]").textContent = quote?.name ? `${label} · ${quote.name}` : label;
-  row.querySelector("[data-lowest]").hidden = !winner;
-  for (const field of ["total", "base", "extras", "unit"]) {
-    const value = field === "unit" ? quote?.perUnit : quote?.[field];
-    row.querySelector(`[data-${field}]`).textContent = value == null ? "—" : format(value);
+function drawQuote({ label, resultName, resultCells }, entry, format, winner) {
+  resultName.textContent = label;
+  if (entry?.name) {
+    const name = document.createElement("small");
+    name.textContent = entry.name;
+    resultName.append(name);
   }
-  return row;
+
+  for (const [field, cell] of Object.entries(resultCells)) {
+    const value = field === "unit" ? entry?.perUnit : entry?.[field];
+    cell.textContent = value == null ? "—" : format(value);
+    cell.toggleAttribute("data-winner", winner && field === "total");
+  }
 }
 
 function comparisonMessage(comparison, format) {
@@ -117,26 +151,42 @@ function comparisonMessage(comparison, format) {
 function render() {
   const { units, currency, entries } = getState();
   const [first, second] = entries;
-  const ready = units !== null && first !== null && second !== null;
-  const comparison = ready ? compareQuotes(first, second) : null;
+  const comparison = first && second ? compareQuotes(first, second) : null;
   const money = new Intl.NumberFormat("zh-CN", { style: "currency", currency });
   const format = (cents) => money.format(cents / 100);
-  const invalidFields = Array.from(form.querySelectorAll("input")).map(markInvalid);
+  const hasError = numberFields.map(markInvalid).some(Boolean);
 
-  let status = "填写件数和两份报价，结果会在这里更新。";
-  if (invalidFields.some(Boolean)) status = "请检查标出的字段。金额最多填写两位小数，重量最多三位，件数须为正整数。";
-  else if (comparison) status = comparisonMessage(comparison, format);
-  message.textContent = status;
+  let status = "填写两份报价，即可比较整票费用。";
+  let state = "";
+  if (hasError) {
+    status = "请检查表单中标出的字段。";
+    state = "pending";
+  } else if (comparison) {
+    status = comparisonMessage(comparison, format);
+    state = comparison.confirmed ? "ready" : "pending";
+  } else if (first || second) {
+    status = `已计算${first ? "报价 A" : "报价 B"}，填写另一份报价即可比较。`;
+  }
 
+  if (message.textContent !== status) message.textContent = status;
+  message.dataset.state = state;
+  resultCurrency.textContent = currency;
   const winner = comparison?.confirmed ? comparison.lower : null;
-  resultRows.replaceChildren(...entries.map((entry, index) =>
-    drawQuote(entry, quotes[index].label, format, entry !== null && entry === winner)));
-  const issues = entries.flatMap((entry) => entry?.issues.length
-    ? [`${entry.label}：${entry.issues.join("，")}`]
-    : []);
-  pending.textContent = issues.join("。") + (issues.length ? "。" : "");
+  entries.forEach((entry, index) => drawQuote(quotes[index], entry, format, Boolean(entry && entry === winner)));
+
+  const issues = entries.flatMap((entry) => {
+    if (!entry?.issues.length) return [];
+    const item = document.createElement("li");
+    item.textContent = `${entry.label} · ${entry.issues.join("，")}`;
+    return [item];
+  });
+  pending.replaceChildren(...issues);
   pending.hidden = issues.length === 0;
-  exportButton.disabled = !ready;
+
+  exportButton.disabled = !comparison || units === null;
+  exportHint.textContent = comparison
+    ? units === null ? "补充商品件数后可导出对比表。" : "可用 Excel 打开，表内保留待确认事项。"
+    : "填写件数和两份报价后可下载。";
 }
 
 form.addEventListener("submit", (event) => event.preventDefault());
@@ -154,16 +204,39 @@ form.addEventListener("input", (event) => {
 
 function reset() {
   form.reset();
+  sampleNote.hidden = true;
   for (const quote of quotes) syncPricingMode(quote);
 }
 
 function hasQuoteData() {
-  return unitsInput.value !== "" || quotes.some(({ fields }) =>
-    Object.entries(fields).some(([key, input]) => key !== "mode" && (input.type === "checkbox" ? input.checked : input.value !== "")));
+  return unitsInput.value !== "" || currencyInput.value !== "CNY" || quotes.some(({ fields }) =>
+    fields.mode.value !== "weight" || Object.entries(fields).some(([key, input]) =>
+      key !== "mode" && (input.type === "checkbox" ? input.checked : input.value !== "")));
 }
 
-sampleButton.addEventListener("click", () => {
-  if (hasQuoteData() && !window.confirm("载入示例会覆盖当前报价。继续吗？")) return;
+let confirmedAction;
+
+function confirmOverwrite({ title, description, button, action }) {
+  if (!hasQuoteData()) {
+    action();
+    return;
+  }
+  confirmDialog.querySelector("#dialog-title").textContent = title;
+  confirmDialog.querySelector("#dialog-description").textContent = description;
+  confirmDialog.querySelector("#dialog-confirm").textContent = button;
+  confirmedAction = action;
+  confirmDialog.showModal();
+}
+
+confirmDialog.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const action = confirmedAction;
+  confirmedAction = undefined;
+  confirmDialog.close();
+  if (event.submitter?.value === "confirm") action();
+});
+
+function loadExample() {
   reset();
   unitsInput.value = 100;
   quotes.forEach((quote, index) => {
@@ -171,16 +244,28 @@ sampleButton.addEventListener("click", () => {
     quote.fields.confirmed.checked = true;
     syncPricingMode(quote);
   });
+  sampleNote.hidden = false;
   render();
-  unitsInput.focus();
-});
+  resultHeading.focus();
+}
 
-clearButton.addEventListener("click", () => {
-  if (hasQuoteData() && !window.confirm("清空当前货件和报价？")) return;
-  reset();
-  render();
-  unitsInput.focus();
-});
+sampleButton.addEventListener("click", () => confirmOverwrite({
+  title: "载入演示报价？",
+  description: "当前填写的货件和两份报价会被示例替换。",
+  button: "载入示例",
+  action: loadExample,
+}));
+
+clearButton.addEventListener("click", () => confirmOverwrite({
+  title: "清空表单？",
+  description: "当前填写的货件和两份报价会被清除。",
+  button: "清空表单",
+  action() {
+    reset();
+    render();
+    unitsInput.focus();
+  },
+}));
 
 exportButton.addEventListener("click", () => {
   const { entries, units, currency } = getState();
