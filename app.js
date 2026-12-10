@@ -1,7 +1,10 @@
 import { calculateQuote, compareQuotes, makeCsv } from "./quote.js";
+import { enhanceSelect } from "./select.js";
+import { createDatePicker } from "./date.js";
 
 const form = document.querySelector("#worksheet");
 const unitsInput = document.querySelector("#units");
+const unitButtons = Array.from(form.querySelectorAll("[data-unit-step]"));
 const currencyInput = document.querySelector("#currency");
 const sampleButton = document.querySelector("#sample");
 const clearButton = document.querySelector("#clear");
@@ -37,6 +40,13 @@ const quotes = ["A", "B"].map((letter) => {
   return { label, element, fields, resultName, resultCells };
 });
 
+const datePicker = createDatePicker(document.querySelector("#date-dialog"));
+const updateControls = [
+  enhanceSelect(currencyInput, { showCode: true }),
+  ...quotes.map(({ fields }) => enhanceSelect(fields.mode)),
+  ...quotes.map(({ label, fields }) => datePicker.attach(fields.expires, label)),
+];
+
 const example = [
   { name: "示例货代 A", mode: "weight", weight: 100, rate: 7.8, pickup: 80, delivery: 140, other: 0 },
   { name: "示例货代 B", mode: "flat", flat: 860, pickup: 0, delivery: 80, other: 0 },
@@ -50,7 +60,7 @@ function syncPricingMode(quote) {
   ];
 
   for (const { on, selector, fields } of groups) {
-    for (const label of quote.element.querySelectorAll(selector)) label.hidden = !on;
+    for (const field of quote.element.querySelectorAll(selector)) field.hidden = !on;
     for (const input of fields) {
       input.disabled = !on;
       input.required = on;
@@ -58,18 +68,54 @@ function syncPricingMode(quote) {
   }
 }
 
+function addNumberArrows(input, container) {
+  const label = container.querySelector("label");
+  input.id = input.name;
+  label.htmlFor = input.id;
+  const arrows = document.createElement("div");
+  arrows.className = "number-arrows";
+  const buttons = [1, -1].map((direction) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.step = direction;
+    const action = direction === 1 ? "增加" : "减少";
+    button.setAttribute("aria-label", `报价 ${input.name[0]} · ${action}${label.textContent}`);
+    button.addEventListener("click", () => {
+      const previous = input.value;
+      if (!previous) input.value = String(Math.max(Number(input.min), Number(input.step)));
+      else if (direction === 1) input.stepUp();
+      else input.stepDown();
+      if (input.value !== previous) input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    return button;
+  });
+  arrows.append(...buttons);
+  input.parentElement.append(arrows);
+
+  return () => {
+    const invalid = input.disabled || (input.value !== "" && !input.validity.valid) || input.validity.badInput;
+    buttons[0].disabled = invalid || input.valueAsNumber >= Number(input.max);
+    buttons[1].disabled = invalid || input.value === "" || input.valueAsNumber <= Number(input.min);
+  };
+}
+
 const numberFields = Array.from(form.querySelectorAll('input[type="number"]'), (input) => {
   const error = document.createElement("span");
   error.id = `${input.name}-error`;
   error.className = "field-hint field-error";
   error.hidden = true;
-  input.closest("label").append(error);
+  const container = input === unitsInput
+    ? input.closest(".quantity-field")
+    : input.closest(".number-field");
+  const syncArrows = input === unitsInput ? null : addNumberArrows(input, container);
+  container.append(error);
   const descriptions = input.getAttribute("aria-describedby");
   input.setAttribute("aria-describedby", [descriptions, error.id].filter(Boolean).join(" "));
-  return { input, error };
+  return { input, error, syncArrows };
 });
 
-function markInvalid({ input, error }) {
+function markInvalid({ input, error, syncArrows }) {
+  syncArrows?.();
   const { badInput, rangeUnderflow, rangeOverflow, stepMismatch } = input.validity;
   let reason = "";
   if (!input.disabled) {
@@ -149,6 +195,10 @@ function comparisonMessage(comparison, format) {
 }
 
 function render() {
+  updateControls.forEach((update) => update());
+  const invalidUnits = !unitsInput.validity.valid && !unitsInput.validity.valueMissing;
+  unitButtons[0].disabled = invalidUnits || !unitsInput.value || unitsInput.valueAsNumber <= Number(unitsInput.min);
+  unitButtons[1].disabled = invalidUnits || unitsInput.valueAsNumber >= Number(unitsInput.max);
   const { units, currency, entries } = getState();
   const [first, second] = entries;
   const comparison = first && second ? compareQuotes(first, second) : null;
@@ -187,6 +237,15 @@ function render() {
   exportHint.textContent = comparison
     ? units === null ? "补充商品件数后可导出对比表。" : "可用 Excel 打开，表内保留待确认事项。"
     : "填写件数和两份报价后可下载。";
+}
+
+for (const button of unitButtons) {
+  button.addEventListener("click", () => {
+    if (!unitsInput.value) unitsInput.value = unitsInput.min;
+    else if (button.dataset.unitStep === "1") unitsInput.stepUp();
+    else unitsInput.stepDown();
+    unitsInput.dispatchEvent(new Event("input", { bubbles: true }));
+  });
 }
 
 form.addEventListener("submit", (event) => event.preventDefault());

@@ -18,7 +18,7 @@
   <meta property="og:image" content="https://1kuajing.com/share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="1跨境物流运费计算器和两份货代报价的对比">
+  <meta property="og:image:alt" content="1跨境运费计算器和两份货代报价的对比">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
   {
@@ -29,7 +29,7 @@
         "@id": "https://1kuajing.com/#website",
         "url": "https://1kuajing.com/",
         "name": "1跨境",
-        "alternateName": "1kuajing.com",
+        "alternateName": ["1kuajing.com", "1kuajing"],
         "inLanguage": "zh-CN"
       },
       {
@@ -53,9 +53,10 @@
   <a class="skip-link" href="#worksheet-title">跳到运费试算</a>
   <header class="site-header">
     <div class="shell header-inner">
-      <a class="brand" href="./" aria-label="1跨境首页">
-        <img src="./favicon.png" width="36" height="36" alt="">
-        <span>1跨境<small>1KUAJING.COM</small></span>
+      <a class="brand" href="./" aria-label="1跨境首页 · 1kuajing.com">
+        <img class="brand-number" src="./favicon.png" width="24" height="24" alt="">
+        <span class="brand-name">跨境</span>
+        <span class="brand-domain"><span class="brand-domain-number">1</span>kuajing.com</span>
       </a>
       <nav class="site-nav" aria-label="页面导航">
         <a href="#worksheet-title">运费试算</a>
@@ -94,18 +95,25 @@
         <p class="sample-note" id="sample-note" hidden>当前为演示报价。录入真实报价前，可先清空表单。</p>
         <section class="panel shipment" aria-label="货件信息">
           <div class="shipment-fields">
-            <label>商品件数
-              <span class="input-unit"><input name="units" id="units" type="number" min="1" max="10000000" step="1" inputmode="numeric" placeholder="例如 100" required aria-describedby="units-hint"><span>件</span></span>
-              <span class="field-hint" id="units-hint">用于计算单件成本和导出对比表。</span>
-            </label>
-            <label>报价币种
+            <div class="quantity-field">
+              <label for="units">商品件数</label>
+              <div class="quantity-control">
+                <button type="button" aria-label="减少一件" data-unit-step="-1" disabled></button>
+                <input name="units" id="units" type="number" min="1" max="10000000" step="1" inputmode="numeric" placeholder="100" required aria-describedby="units-hint">
+                <span class="number-unit">件</span>
+                <button type="button" aria-label="增加一件" data-unit-step="1"></button>
+              </div>
+              <p class="field-hint" id="units-hint">用于计算单件成本和导出对比表。</p>
+            </div>
+            <div class="select-field">
+              <label for="currency">报价币种</label>
               <select name="currency" id="currency" aria-describedby="currency-hint">
-                <option value="CNY">人民币 · CNY</option>
-                <option value="USD">美元 · USD</option>
-                <option value="EUR">欧元 · EUR</option>
+                <option value="CNY">人民币</option>
+                <option value="USD">美元</option>
+                <option value="EUR">欧元</option>
               </select>
-              <span class="field-hint" id="currency-hint">两份报价请先换算成同一币种。</span>
-            </label>
+              <p class="field-hint" id="currency-hint">两份报价请先换算成同一币种。</p>
+            </div>
           </div>
         </section>
         <div class="quotes" id="quotes"></div>
@@ -177,7 +185,7 @@
 
   <footer class="site-footer">
     <div class="shell footer-inner">
-      <span><strong>1跨境</strong> <span class="footer-domain">1kuajing.com</span></span>
+      <strong>1kuajing.com</strong>
       <span class="local-note"><span class="icon icon-lock" aria-hidden="true"></span> 报价在本机计算，无需登录</span>
       <span>实际费用以货代账单为准</span>
     </div>
@@ -194,6 +202,28 @@
     </form>
   </dialog>
 
+  <dialog id="date-dialog" class="date-dialog" aria-labelledby="date-title">
+    <div class="date-body">
+      <header class="date-heading">
+        <h2 id="date-title">报价有效期</h2>
+        <button type="button" class="date-icon-button" aria-label="关闭日历" data-date-close>×</button>
+      </header>
+      <div class="date-month">
+        <button type="button" class="date-icon-button" aria-label="上个月" data-month-step="-1"><span aria-hidden="true">‹</span></button>
+        <p id="date-month-label" aria-live="polite"></p>
+        <button type="button" class="date-icon-button" aria-label="下个月" data-month-step="1"><span aria-hidden="true">›</span></button>
+      </div>
+      <table class="date-calendar" role="grid" aria-labelledby="date-month-label">
+        <thead><tr><th scope="col">一</th><th scope="col">二</th><th scope="col">三</th><th scope="col">四</th><th scope="col">五</th><th scope="col">六</th><th scope="col">日</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <footer class="date-actions">
+        <button type="button" class="button button-secondary" data-date-clear>清除日期</button>
+        <button type="button" class="button button-primary" data-date-today>选择今天</button>
+      </footer>
+    </div>
+  </dialog>
+
   <template id="quote-template">
     <fieldset class="quote panel">
       <legend class="sr-only" data-legend></legend>
@@ -203,27 +233,43 @@
       </div>
       <div class="quote-fields">
         <label>货代名称 <input data-field="name" type="text" maxlength="60" placeholder="选填" autocomplete="off"></label>
-        <label>基础运费计价
+        <div class="select-field">
+          <label>基础运费计价</label>
           <select data-field="mode"><option value="weight">按公斤</option><option value="flat">按整票</option></select>
-        </label>
-        <label data-weight>计费重量
-          <span class="input-unit"><input data-field="weight" type="number" min="0.001" max="100000" step="0.001" inputmode="decimal" placeholder="例如 100" required><span>kg</span></span>
-        </label>
-        <label data-weight>每公斤运费
-          <input data-field="rate" type="number" min="0" max="100000" step="0.01" inputmode="decimal" placeholder="例如 7.80" required>
-        </label>
-        <label data-flat class="full-width" hidden>整票基础运费
-          <input data-field="flat" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" placeholder="例如 860.00" disabled>
-        </label>
+        </div>
+        <div class="number-field" data-weight>
+          <label>计费重量</label>
+          <div class="number-control has-unit"><input data-field="weight" type="number" min="0.001" max="100000" step="0.001" inputmode="decimal" placeholder="100" required><span class="number-unit">kg</span></div>
+        </div>
+        <div class="number-field" data-weight>
+          <label>每公斤运费</label>
+          <div class="number-control"><input data-field="rate" type="number" min="0" max="100000" step="0.01" inputmode="decimal" placeholder="例如 7.80" required></div>
+        </div>
+        <div class="number-field full-width" data-flat hidden>
+          <label>整票基础运费</label>
+          <div class="number-control"><input data-field="flat" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" placeholder="例如 860.00" disabled></div>
+        </div>
       </div>
       <div class="extras">
         <h4>附加费用与有效期</h4>
         <p class="field-hint">已包含或免收填 0，未确认可留空。</p>
         <div class="quote-fields">
-          <label>提货费 <input data-field="pickup" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" placeholder="待确认"></label>
-          <label>派送费 <input data-field="delivery" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" placeholder="待确认"></label>
-          <label>其他附加费 <input data-field="other" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" placeholder="待确认"></label>
-          <label>报价有效期 <input data-field="expires" type="date"></label>
+          <div class="number-field">
+            <label>提货费</label>
+            <div class="number-control"><input data-field="pickup" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" placeholder="待确认"></div>
+          </div>
+          <div class="number-field">
+            <label>派送费</label>
+            <div class="number-control"><input data-field="delivery" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" placeholder="待确认"></div>
+          </div>
+          <div class="number-field">
+            <label>其他附加费</label>
+            <div class="number-control"><input data-field="other" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" placeholder="待确认"></div>
+          </div>
+          <div class="date-field">
+            <label>报价有效期</label>
+            <input data-field="expires" type="date">
+          </div>
         </div>
       </div>
       <label class="check"><input data-field="confirmed" type="checkbox"><span>已核对费用和交付范围</span></label>
