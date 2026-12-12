@@ -1,0 +1,446 @@
+<!doctype html>
+<!-- Generated from index.html by scripts/build_en.py -->
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f6f2">
+  <title data-zh="跨境物流运费计算器｜货代报价对比与单件成本核算 - 1跨境">Freight Calculator | Compare Forwarder Quotes – 1 Cross-Border</title>
+  <meta name="description" content="Enter two freight forwarder quotes to compare per-kg and flat rates. Add pickup and delivery fees, calculate shipping cost per item and export a CSV." data-zh-content="免费对比同一票货的两份货代报价。按公斤或整票录入运费，加上提货费、派送费等附加费，计算整票差额和单件物流成本，导出 CSV 对比表。需自备报价，不提供实时运价查询。">
+  <meta name="keywords" content="freight calculator,freight forwarder quote comparison,shipping cost per item,FBA inbound freight" data-zh-content="跨境物流运费计算器,货代报价对比,单件物流成本,FBA 头程运费">
+  <link rel="canonical" href="https://1kuajing.com/en/" data-zh-href="https://1kuajing.com/">
+  <link rel="alternate" hreflang="zh-CN" href="https://1kuajing.com/">
+  <link rel="alternate" hreflang="en" href="https://1kuajing.com/en/">
+  <link rel="alternate" hreflang="x-default" href="https://1kuajing.com/">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US" data-zh-content="zh_CN">
+  <meta property="og:locale:alternate" content="zh_CN" data-zh-content="en_US">
+  <meta property="og:site_name" content="1 Cross-Border" data-zh-content="1跨境">
+  <meta property="og:title" content="Cross-border Freight Calculator · 1 Cross-Border" data-zh-content="跨境物流运费计算器 · 1跨境">
+  <meta property="og:description" content="Compare per-kg and flat-rate freight quotes, including extra fees. See the difference per shipment and the cost per item." data-zh-content="按公斤和按整票怎么比？录入两份货代报价，算出整票差额和单件运费。">
+  <meta property="og:url" content="https://1kuajing.com/en/" data-zh-content="https://1kuajing.com/">
+  <meta property="og:image" content="https://1kuajing.com/en/share.jpg" data-zh-content="https://1kuajing.com/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="1 Cross-Border freight calculator comparing two quotes and shipping cost per item" data-zh-content="1跨境运费计算器，比较两份货代报价与单件成本">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Cross-border Freight Calculator · 1 Cross-Border" data-zh-content="跨境物流运费计算器 · 1跨境">
+  <meta name="twitter:description" content="Compare two forwarder quotes and calculate shipping cost per item." data-zh-content="对比两份货代报价，计算整票差额和单件运费。">
+  <meta name="twitter:image" content="https://1kuajing.com/en/share.jpg" data-zh-content="https://1kuajing.com/share.jpg">
+  <meta name="twitter:image:alt" content="1 Cross-Border freight calculator comparing two quotes and shipping cost per item" data-zh-content="1跨境运费计算器，比较两份货代报价与单件成本">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://1kuajing.com/#website",
+        "url": "https://1kuajing.com/",
+        "name": "1跨境",
+        "alternateName": [
+          "1kuajing.com",
+          "1 Cross-Border"
+        ],
+        "inLanguage": [
+          "zh-CN",
+          "en-US"
+        ],
+        "publisher": {
+          "@type": "Organization",
+          "@id": "https://www.zqwl.com.cn/#organization",
+          "name": "知启未来科技",
+          "alternateName": "Zhiqi Future Technology",
+          "url": "https://www.zqwl.com.cn/"
+        }
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://1kuajing.com/en/#calculator",
+        "name": "Cross-border freight calculator",
+        "url": "https://1kuajing.com/en/",
+        "description": "Compare per-kg and flat-rate freight quotes, including extra fees. See the difference per shipment and the cost per item.",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "en-US",
+        "publisher": {
+          "@id": "https://www.zqwl.com.cn/#organization"
+        },
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "CNY"
+        }
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#worksheet-title" data-zh="跳到运费试算">Skip to the calculator</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/en/" data-zh-href="/" aria-label="1 Cross-Border home" data-zh-aria-label="1跨境首页 · 1kuajing.com">
+        <img class="brand-number" src="/favicon.png" width="24" height="24" alt="">
+        <span class="brand-name" data-zh="跨境">Cross-Border</span>
+        <span class="brand-domain"><span class="brand-domain-number">1</span>kuajing.com</span>
+      </a>
+      <div class="header-actions">
+        <nav class="site-nav" aria-label="Main navigation" data-zh-aria-label="页面导航">
+          <a href="#worksheet-title" data-zh="运费试算">Calculator</a>
+          <a href="#guide" data-zh="计算说明">Guide</a>
+        </nav>
+        <a id="language-switch" class="language-switch" href="/" data-zh-href="/en/" hreflang="zh-CN" data-zh-hreflang="en" aria-label="Switch to Chinese" data-zh-aria-label="切换到英文" data-zh="en">中</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <h1 id="title" data-zh="跨境物流运费计算器">Cross-border freight calculator</h1>
+        <p data-zh="按公斤或按整票录入两份货代报价，比较同一票货的运费、差额和单件成本。">Compare two forwarder quotes for the same shipment. Enter a rate per kg or a flat charge to see the total, difference and shipping cost per item.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#units"><span data-zh="开始试算">Start comparing</span> <span class="icon icon-down" aria-hidden="true"></span></a>
+          <button class="button button-secondary" type="button" id="sample"><span class="icon icon-example" aria-hidden="true"></span> <span data-zh="载入示例">Load example</span></button>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="manifest manifest-a"><div class="manifest-label">A</div><i></i><i></i><i></i><div class="manifest-barcode"></div></div>
+        <div class="manifest manifest-b"><div class="manifest-label">B</div><i></i><i></i><i></i><div class="manifest-barcode"></div></div>
+      </div>
+    </section>
+
+    <noscript><p class="notice" data-zh="请在浏览器中启用 JavaScript 以使用运费试算。">Enable JavaScript to use the freight calculator.</p></noscript>
+
+    <div class="workspace">
+      <form id="worksheet" novalidate>
+        <div class="worksheet-heading">
+          <h2 id="worksheet-title"><span class="icon icon-box" aria-hidden="true"></span> <span data-zh="货件与报价">Quote details</span></h2>
+          <div class="section-actions">
+            <a href="#comparison-title" class="text-button result-jump"><span data-zh="查看结果">Results</span> <span class="icon icon-down" aria-hidden="true"></span></a>
+            <button type="button" class="text-button" id="clear" data-zh="清空表单">Clear</button>
+          </div>
+        </div>
+        <p class="sample-note" id="sample-note" hidden data-zh="当前为演示报价。录入真实报价前，可先清空表单。">You are viewing sample quotes. Clear the form before entering your own.</p>
+        <section class="panel shipment" aria-label="Shipment details" data-zh-aria-label="货件信息">
+          <div class="shipment-fields">
+            <div class="quantity-field">
+              <label for="units" data-zh="商品件数">Item count</label>
+              <div class="quantity-control">
+                <button type="button" aria-label="Decrease item count" data-zh-aria-label="减少一件" data-unit-step="-1" disabled></button>
+                <input name="units" id="units" type="number" min="1" max="10000000" step="1" inputmode="numeric" placeholder="100" required aria-describedby="units-hint">
+                <span class="number-unit" data-zh="件">items</span>
+                <button type="button" aria-label="Increase item count" data-zh-aria-label="增加一件" data-unit-step="1"></button>
+              </div>
+              <p class="field-hint" id="units-hint" data-zh="用于计算单件成本和导出对比表。">Used to calculate unit costs and export the comparison.</p>
+            </div>
+            <div class="select-field">
+              <label for="currency" data-zh="报价币种">Quote currency</label>
+              <select name="currency" id="currency" aria-describedby="currency-hint">
+                <option value="CNY" data-zh="人民币">Yuan</option>
+                <option value="USD" data-zh="美元">US dollar</option>
+                <option value="EUR" data-zh="欧元">Euro</option>
+              </select>
+              <p class="field-hint" id="currency-hint" data-zh="两份报价请先换算成同一币种。">Use the same currency for both quotes.</p>
+            </div>
+          </div>
+        </section>
+        <div class="quotes" id="quotes"></div>
+      </form>
+
+      <aside class="panel comparison" aria-labelledby="comparison-title">
+        <header class="comparison-heading">
+          <h2 id="comparison-title" tabindex="-1"><span class="icon icon-compare" aria-hidden="true"></span> <span data-zh="货代报价对比">Quote comparison</span></h2>
+          <span class="result-currency" id="result-currency">CNY</span>
+        </header>
+        <p class="result-message" id="result-message" role="status" data-zh="填写两份报价，即可比较整票费用。">Enter two quotes to compare shipment costs.</p>
+        <div class="comparison-body">
+          <table class="result-table" aria-label="Freight quote breakdown" data-zh-aria-label="两份货代报价的费用明细">
+            <thead><tr><th scope="col" data-zh="费用项目">Cost item</th><th scope="col" id="name-a" data-zh="报价 A">Quote A</th><th scope="col" id="name-b" data-zh="报价 B">Quote B</th></tr></thead>
+            <tbody>
+              <tr class="result-total"><th scope="row" data-zh="整票已录费用">Recorded total</th><td data-result="total-a">—</td><td data-result="total-b">—</td></tr>
+              <tr><th scope="row" data-zh="单件成本">Cost per item</th><td data-result="unit-a">—</td><td data-result="unit-b">—</td></tr>
+              <tr><th scope="row" data-zh="基础运费">Base freight</th><td data-result="base-a">—</td><td data-result="base-b">—</td></tr>
+              <tr><th scope="row" data-zh="已录附加费">Recorded fees</th><td data-result="extras-a">—</td><td data-result="extras-b">—</td></tr>
+            </tbody>
+          </table>
+          <section id="pending-box" class="pending-box" aria-labelledby="pending-title" hidden>
+            <h3 id="pending-title" data-zh="待处理事项">Items to review</h3>
+            <ul id="pending" class="pending"></ul>
+          </section>
+        </div>
+        <div class="result-footer">
+          <button class="button button-primary export-button" type="button" id="export" aria-describedby="export-hint" disabled>
+            <span class="icon icon-download" aria-hidden="true"></span> <span data-zh="下载对比表">Download</span> <span class="file-type">CSV</span>
+          </button>
+          <p class="field-hint" id="export-hint" data-zh="填写件数和两份报价后可下载。">Enter the item count and both quotes to download.</p>
+        </div>
+      </aside>
+    </div>
+
+    <section class="guide" id="guide" aria-labelledby="guide-title">
+      <div class="guide-intro">
+        <h2 id="guide-title" data-zh="跨境物流运费怎么算？">How are cross-border freight costs calculated?</h2>
+        <p data-zh="先统一币种和交付范围。基础运费加上提货费、派送费和其他附加费，得到整票已录费用。再除以商品件数，就是单件物流成本。">Use the same currency and delivery scope for both quotes. Add pickup, delivery and other fees to the base freight, then divide the total by the item count.</p>
+      </div>
+      <div class="guide-content">
+        <article class="panel guide-example">
+          <h3><span class="icon icon-example" aria-hidden="true"></span> <span data-zh="100 件货，按公斤和按整票怎么比？">Per kg vs. flat rate for 100 items</span></h3>
+          <p><span data-zh="同一票货有">This shipment contains</span> <strong data-zh="100 件">100 items</strong><span data-zh="，两家货代均报价送到同一仓库。">. Both quotes cover delivery to the same warehouse.</span></p>
+          <dl class="worked-example">
+            <div><dt data-zh="报价 A · 按公斤">Quote A · Per kg</dt><dd><span data-zh="100 kg × ¥7.80 + ¥80 提货费 + ¥140 派送费 =">100 kg × ¥7.80 + ¥80 pickup + ¥140 delivery =</span> <strong>¥1,000</strong></dd></div>
+            <div><dt data-zh="报价 B · 按整票">Quote B · Flat rate</dt><dd><span data-zh="¥860 基础运费 + ¥80 派送费 =">¥860 base freight + ¥80 delivery =</span> <strong>¥940</strong></dd></div>
+          </dl>
+          <p><span data-zh="报价 B 整票少">Quote B costs</span> <strong>¥60</strong><span data-zh="，单件成本"> less, at</span> <strong>¥9.40</strong><span data-zh="。"> per item.</span></p>
+          <p><a href="#units" data-zh="用自己的报价试算">Compare your own quotes</a></p>
+        </article>
+        <div class="panel faq">
+          <details open>
+            <summary data-zh="FBA 头程运费应该填哪些费用？">What belongs in an FBA inbound freight quote?</summary>
+            <p data-zh="按货代报价单录入基础运费，再补上另收的提货、派送等费用。对比前确认目的仓、送仓范围，以及报价是否包含清关、税费和预约入仓费用。可把另收的费用汇总到“其他附加费”。">Enter the base freight and add any separately billed pickup or delivery costs. Check that both quotes cover the same warehouse and delivery scope. Confirm whether customs clearance, duties, taxes, and delivery appointments are included. Enter any separate charges under Other fees.</p>
+          </details>
+          <details>
+            <summary data-zh="计费重量、实重和体积重有什么区别？">What is the difference between billable, actual, and volumetric weight?</summary>
+            <p data-zh="实重是货物实际称重，体积重由货物尺寸和渠道规则换算。计费重量是货代用于计价的重量，可能还受进位和最低计费规则影响。两份报价分别用各自报价单的计费重量。">Actual weight is what the shipment weighs. Volumetric weight is calculated from its dimensions and the carrier’s rules. Billable weight is what the forwarder charges for and can include rounding or minimums. Use the billable weight shown on each quote.</p>
+          </details>
+          <details>
+            <summary data-zh="为什么有差额，却没有标出哪份更便宜？">Why is there a price difference with no cheaper quote marked?</summary>
+            <p data-zh="有附加费留空、报价已过期，或费用与交付范围尚未核对时，差额仅表示当前已录入金额的差距。费用已包含或明确免收时，填 0 即可。">If fees are missing, a quote has expired, or its charges and scope are unverified, the difference only reflects the amounts entered so far. Enter 0 for a fee that is included or waived.</p>
+          </details>
+          <details>
+            <summary data-zh="能在这里查询物流实时价格吗？">Can I look up live freight rates here?</summary>
+            <p data-zh="这里不提供实时运价查询。请向货代取得报价后，按同一币种录入。数据在当前浏览器页面计算，刷新会清空，可先下载 CSV 保存。">This calculator does not fetch live freight rates. Enter the quotes you received from your forwarders in the same currency. Calculations run in your browser. Download the CSV to keep your results before refreshing.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div class="footer-about">
+        <a class="footer-brand" href="#title">
+          <img src="/favicon.png" width="32" height="32" alt="1">
+          <strong data-zh="跨境">Cross-Border</strong>
+          <span class="footer-domain">1kuajing.com</span>
+        </a>
+        <a class="footer-company" href="https://www.zqwl.com.cn/en/" data-zh-href="https://www.zqwl.com.cn/">
+          <img src="/zhiqi.svg" width="20" height="20" alt="">
+          <span><b data-zh="知启未来科技">A product of </b><span data-zh="旗下产品">Zhiqi Future Technology</span></span>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        </a>
+        <div class="footer-notes">
+          <span class="icon-lock" aria-hidden="true"></span>
+          <span data-zh="报价在本机计算，无需登录">Calculated on your device. No sign-in needed.</span>
+          <span data-zh="实际费用以货代账单为准">Final charges follow the forwarder’s invoice.</span>
+        </div>
+      </div>
+      <svg xmlns="http://www.w3.org/2000/svg" class="footer-scene" width="490" height="160" viewBox="0 0 490 160" aria-hidden="true" fill="none">
+        <defs>
+          <linearGradient id="sea" x2="0.15" y2="1">
+            <stop stop-color="#32bda2"/>
+            <stop offset="1" stop-color="#80d7c0" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="hull" x2=".8" y2="1">
+            <stop stop-color="#157e70"/>
+            <stop offset="1" stop-color="#064838"/>
+          </linearGradient>
+          <linearGradient id="sun" x2="0" y2="1">
+            <stop stop-color="#ffcd77"/>
+            <stop offset="1" stop-color="#ffefc1" stop-opacity=".35"/>
+          </linearGradient>
+          <g id="crane" stroke="#349e8c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 87 14 28h19l8 59M8 64h29M10 49h26M-4 26h76v4H-4zM15 25l7-21 7 21"/>
+            <path d="M-3 26 22 4l45 22M54 30v20h6V30M5 85l29-37M38 85 10 48" stroke-width="1.2"/>
+            <path fill="#349e8c" d="M49 50h16v4H49zM13 19h9v6h-9z"/>
+          </g>
+          <g id="cargo" fill="currentColor">
+            <rect width="23" height="11" rx="1.3"/>
+            <path d="M4 2v7m4-7v7m4-7v7m4-7v7m4-7v7" stroke="#fff" stroke-opacity=".32"/>
+          </g>
+        </defs>
+        <circle cx="326" cy="87" r="57" fill="url(#sun)"/>
+        <path d="M4 122Q58 115 93 98T165 87Q195 85 225 102T350 89Q402 67 482 107V130H0" fill="#64c3ab" opacity=".16"/>
+        <g fill="#6bb9a8" opacity=".4">
+          <rect x="47" y="119" width="9" height="8"/>
+          <rect x="64" y="106" width="10" height="21"/>
+          <rect x="81" y="93" width="11" height="34"/>
+          <rect x="98" y="119" width="12" height="8"/>
+          <rect x="115" y="106" width="13" height="21"/>
+          <rect x="132" y="93" width="9" height="34"/>
+          <rect x="149" y="119" width="10" height="8"/>
+          <rect x="166" y="106" width="11" height="21"/>
+          <rect x="183" y="93" width="12" height="34"/>
+          <rect x="200" y="119" width="13" height="8"/>
+          <rect x="217" y="106" width="9" height="21"/>
+          <rect x="234" y="93" width="10" height="34"/>
+          <rect x="251" y="119" width="11" height="8"/>
+          <rect x="268" y="106" width="12" height="21"/>
+          <rect x="285" y="93" width="13" height="34"/>
+          <rect x="302" y="119" width="9" height="8"/>
+          <rect x="319" y="106" width="10" height="21"/>
+          <rect x="336" y="93" width="11" height="34"/>
+          <rect x="353" y="119" width="12" height="8"/>
+          <rect x="370" y="106" width="13" height="21"/>
+          <rect x="387" y="93" width="9" height="34"/>
+          <rect x="404" y="119" width="10" height="8"/>
+          <rect x="421" y="106" width="11" height="21"/>
+          <rect x="438" y="93" width="12" height="34"/>
+        </g>
+        <g opacity=".55">
+          <use href="#crane" transform="translate(95 54) scale(0.83)"/>
+          <use href="#crane" transform="translate(144 32) scale(1.1)"/>
+          <use href="#crane" transform="translate(390 51) scale(0.86)"/>
+        </g>
+        <g stroke="#389884" stroke-linecap="round">
+          <path d="M248 40q5-1 8 4 2-7 10-9m7 17q4-1 6 3 3-5 7-6m-62-20q4 0 6 3 2-4 6-5" stroke-width="1.4"/>
+          <path d="M18 92C130 29 211 123 294 72s106-64 171-36" stroke-dasharray="3 5" opacity=".8" class="route"/>
+        </g>
+        <g transform="translate(69 74)" fill="#179480">
+          <circle r="8" opacity=".16"/>
+          <circle r="3"/>
+        </g>
+        <g transform="translate(410 22)" fill="#179480">
+          <circle r="8" opacity=".16"/>
+          <circle r="3"/>
+        </g>
+        <g class="boat">
+          <path d="M211 94V71h17v26" fill="#1e685c"/>
+          <path d="M206 65h23v7h-23z" fill="#075447"/>
+          <path d="M218 65V52m-6 8h12m-10-4h8" stroke="#24685c" stroke-width="1.6"/>
+          <path d="M199 102V85h7V73h23v9h6v20" fill="#f4fffc" stroke="#229880" stroke-width="1.5"/>
+          <path d="M206 74h24v4h-24zM199 85h35v2h-35z" fill="#21685e"/>
+          <rect x="203" y="90" width="3.5" height="3.5" rx=".8" fill="#338d7c"/>
+          <rect x="210" y="90" width="3.5" height="3.5" rx=".8" fill="#338d7c"/>
+          <rect x="217" y="90" width="3.5" height="3.5" rx=".8" fill="#338d7c"/>
+          <rect x="224" y="90" width="3.5" height="3.5" rx=".8" fill="#338d7c"/>
+          <use href="#cargo" color="#159b82" transform="translate(238,89)"/>
+          <use href="#cargo" color="#8acfc1" transform="translate(262,89)"/>
+          <use href="#cargo" color="#f4ac52" transform="translate(286,89)"/>
+          <use href="#cargo" color="#197769" transform="translate(310,89)"/>
+          <use href="#cargo" color="#45bba7" transform="translate(334,89)"/>
+          <use href="#cargo" color="#f4ac52" transform="translate(238,77)"/>
+          <use href="#cargo" color="#197769" transform="translate(262,77)"/>
+          <use href="#cargo" color="#45bba7" transform="translate(286,77)"/>
+          <use href="#cargo" color="#159b82" transform="translate(310,77)"/>
+          <use href="#cargo" color="#45bba7" transform="translate(262,65)"/>
+          <use href="#cargo" color="#159b82" transform="translate(286,65)"/>
+          <path d="M181 100h149l12-7h43l-27 31H201z" fill="url(#hull)"/>
+          <path d="M197 118h166l-6 7H201z" fill="#2cbb95"/>
+          <path d="M183 102h148l12-7h39" stroke="#239c84" stroke-width="2"/>
+          <path d="M347 103h19M345 107h15" stroke="#ace4cd" stroke-width="1.6"/>
+          <circle cx="208" cy="109" r="1.5" fill="#defff1"/>
+          <circle cx="216" cy="109" r="1.5" fill="#defff1"/>
+          <circle cx="224" cy="109" r="1.5" fill="#defff1"/>
+          <circle cx="232" cy="109" r="1.5" fill="#defff1"/>
+        </g>
+        <path d="M8 128Q124 115 226 123T471 122L490 161H0Z" fill="url(#sea)" opacity=".75"/>
+        <path d="M40 133q45-11 160-5t254-1M91 147q63-15 163-5t188-6M135 155q49-8 110-4" stroke="#fff" stroke-width="1.8" opacity=".8"/>
+        <path d="M175 132h90m25 2h45m-112 3h54m-6 8h23" stroke="#278672" stroke-width="1.4" opacity=".45" stroke-linecap="round"/>
+      </svg>
+      <a class="footer-contact" href="mailto:contact@zqwl.com.cn">
+        <span>
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+            <rect x="2" y="4.5" width="20" height="15" rx="3"/>
+            <path d="m3 7 9 6 9-6"/>
+          </svg>
+          <span data-zh="使用反馈">Feedback</span>
+        </span>
+        <small>contact@zqwl.com.cn</small>
+      </a>
+    </div>
+  </footer>
+
+  <dialog id="confirm-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description">
+    <form method="dialog" class="dialog-body">
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-description"></p>
+      <div class="dialog-actions">
+        <button class="button button-secondary" value="cancel" autofocus data-zh="取消">Cancel</button>
+        <button class="button button-primary" value="confirm" id="dialog-confirm"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="date-dialog" class="date-dialog" aria-labelledby="date-title">
+    <div class="date-body">
+      <header class="date-heading">
+        <h2 id="date-title" data-zh="报价有效期">Quote expiry</h2>
+        <button type="button" class="date-icon-button" aria-label="Close calendar" data-zh-aria-label="关闭日历" data-date-close>×</button>
+      </header>
+      <div class="date-month">
+        <button type="button" class="date-icon-button" aria-label="Previous month" data-zh-aria-label="上个月" data-month-step="-1"><span aria-hidden="true">‹</span></button>
+        <p id="date-month-label" aria-live="polite"></p>
+        <button type="button" class="date-icon-button" aria-label="Next month" data-zh-aria-label="下个月" data-month-step="1"><span aria-hidden="true">›</span></button>
+      </div>
+      <table class="date-calendar" role="grid" aria-labelledby="date-month-label">
+        <thead><tr><th scope="col" data-zh="一">Mon</th><th scope="col" data-zh="二">Tue</th><th scope="col" data-zh="三">Wed</th><th scope="col" data-zh="四">Thu</th><th scope="col" data-zh="五">Fri</th><th scope="col" data-zh="六">Sat</th><th scope="col" data-zh="日">Sun</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <footer class="date-actions">
+        <button type="button" class="button button-secondary" data-date-clear data-zh="清除日期">Clear date</button>
+        <button type="button" class="button button-primary" data-date-today data-zh="选择今天">Use today</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <template id="quote-template">
+    <fieldset class="quote panel">
+      <legend class="sr-only" data-legend></legend>
+      <div class="quote-heading">
+        <span class="quote-letter" data-letter aria-hidden="true"></span>
+        <h3 data-title></h3>
+      </div>
+      <div class="quote-fields">
+        <label><span data-zh="货代名称">Forwarder</span> <input data-field="name" type="text" maxlength="60" placeholder="Optional" data-zh-placeholder="选填" autocomplete="off"></label>
+        <div class="select-field">
+          <label data-zh="基础运费计价">Pricing method</label>
+          <select data-field="mode"><option value="weight" data-zh="按公斤">Per kg</option><option value="flat" data-zh="按整票">Flat rate</option></select>
+        </div>
+        <div class="number-field" data-weight>
+          <label data-zh="计费重量">Billable weight</label>
+          <div class="number-control has-unit"><input data-field="weight" type="number" min="0.001" max="100000" step="0.001" inputmode="decimal" placeholder="100" required><span class="number-unit">kg</span></div>
+        </div>
+        <div class="number-field" data-weight>
+          <label data-zh="每公斤运费">Rate per kg</label>
+          <div class="number-control"><input data-field="rate" type="number" min="0" max="100000" step="0.01" inputmode="decimal" placeholder="e.g. 7.80" data-zh-placeholder="例如 7.80" required></div>
+        </div>
+        <div class="number-field full-width" data-flat hidden>
+          <label data-zh="整票基础运费">Flat freight charge</label>
+          <div class="number-control"><input data-field="flat" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" placeholder="e.g. 860.00" data-zh-placeholder="例如 860.00" disabled></div>
+        </div>
+      </div>
+      <div class="extras">
+        <h4 data-zh="附加费用与有效期">Extra fees and expiry</h4>
+        <p class="field-hint" data-zh="已包含或免收填 0，未确认可留空。">Enter 0 if included or waived. Leave unconfirmed fees blank.</p>
+        <div class="quote-fields">
+          <div class="number-field">
+            <label data-zh="提货费">Pickup fee</label>
+            <div class="number-control"><input data-field="pickup" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" placeholder="Unconfirmed" data-zh-placeholder="待确认"></div>
+          </div>
+          <div class="number-field">
+            <label data-zh="派送费">Delivery fee</label>
+            <div class="number-control"><input data-field="delivery" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" placeholder="Unconfirmed" data-zh-placeholder="待确认"></div>
+          </div>
+          <div class="number-field">
+            <label data-zh="其他附加费">Other fees</label>
+            <div class="number-control"><input data-field="other" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" placeholder="Unconfirmed" data-zh-placeholder="待确认"></div>
+          </div>
+          <div class="date-field">
+            <label data-zh="报价有效期">Quote expiry</label>
+            <input data-field="expires" type="date">
+          </div>
+        </div>
+      </div>
+      <div class="quote-review">
+        <label class="check"><input data-field="confirmed" type="checkbox"><span data-zh="已核对费用和交付范围">Fees and delivery scope verified</span></label>
+      </div>
+    </fieldset>
+  </template>
+</body>
+</html>

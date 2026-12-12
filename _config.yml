@@ -1,0 +1,5 @@
+# Publish the calculator and generated translation, not the build tools.
+exclude:
+  - README.md
+  - scripts
+  - node_modules
