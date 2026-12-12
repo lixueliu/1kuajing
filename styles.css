@@ -462,6 +462,8 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .footer-domain { margin-left: 2px; color: #bbd6ca; font-size: 12px; }
 .footer-brand:hover .footer-domain { text-decoration: underline; }
 .footer-notes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 15px; margin-top: 7px; color: #c3d8ce; font-size: 12px; }
+.footer-notes a { color: #b7e6c9; text-decoration: underline; text-underline-offset: 3px; }
+.footer-notes a:hover { color: white; }
 .local-note { display: inline-flex; align-items: center; gap: 4px; }
 .footer-contact {
   display: flex;

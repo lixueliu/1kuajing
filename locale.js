@@ -34,6 +34,7 @@ export function applyLanguage(nextLanguage = language) {
     ["en-aria-label", "aria-label"],
     ["en-placeholder", "placeholder"],
     ["en-content", "content"],
+    ["en-href", "href"],
   ]) {
     for (const element of document.querySelectorAll(`[data-${key}]`)) {
       if (!originals.has(element)) originals.set(element, new Map());
